@@ -1,0 +1,52 @@
+import { useEffect, useState } from "react"
+import TaskForm from "./components/TaskForm"
+import Header from "./components/header"
+import TaskItem from "./components/Taskitem"
+const intialTasks = [
+  {id:1,title:"Need to learn react", done:false},
+  {id:2,title:"Need to go to College", done:true},
+  {id:3,title:"Need to learn HTML", done:false},
+  {id:4,title:"Need to learn JS", done:true},
+  {id:5,title:"Need to learn Java", done:true},
+]
+const App = ()=>{
+  const loadTasks = ()=>{
+    const saved= localStorage.getItem("tasks")
+    return saved ? JSON.parse(saved):intialTasks;
+  }
+  const [tasks,setTasks] = useState(loadTasks);
+  const toggleTask = (id)=>{
+    console.log(id)
+    setTasks(tasks.map((t)=>(t.id==id ? {...t,done:!t.done}:t)))
+  }
+  const deleteTask = (id)=>{
+    setTasks(tasks.filter((t)=> t.id!==id))
+  }
+  const addTask = (title)=>{
+    setTasks([...tasks,{id: new Date(),title:title, done:false}])
+  }
+  useEffect(()=>{
+    console.log("Hello")
+    localStorage.setItem("tasks",JSON.stringify(tasks))
+  },[tasks])
+  return(
+    <>
+    <Header title ='Task Flow' subtitle = "My First React Project"/>
+      <main className="container">
+        <TaskForm addForm={addTask} />
+        <ul className="list">
+          {
+            tasks.map((t)=>{
+              return(
+                <TaskItem key={t.id} task={t} onToggle={toggleTask} onDelete={deleteTask}/>
+              )
+            })
+          }
+        </ul>
+      </main>
+    </>
+  )
+}
+
+
+export default App;
